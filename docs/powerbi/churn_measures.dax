@@ -1,0 +1,34 @@
+// Power BI measures for the churn dashboard.
+// Table name used below: churn  (the table you load from dashboard/churn_dashboard_dataset.csv).
+// Create each one with: Home > New measure (or right-click the table > New measure).
+// Every definition matches dashboard/dashboard_spec.md. Check the values in docs/powerbi/README.md.
+
+Customers = DISTINCTCOUNT ( churn[customerID] )
+
+Churned Customers = SUM ( churn[churned] )
+
+Churn Rate = DIVIDE ( [Churned Customers], [Customers] )
+
+// Label this card "Monthly bills of churned customers (sample)". It is not revenue lost.
+Churned Monthly Bills =
+CALCULATE ( SUM ( churn[MonthlyCharges] ), churn[churned] = 1 )
+
+Avg Bill Stayed =
+CALCULATE ( AVERAGE ( churn[MonthlyCharges] ), churn[churned] = 0 )
+
+Avg Bill Churned =
+CALCULATE ( AVERAGE ( churn[MonthlyCharges] ), churn[churned] = 1 )
+
+Median Bill Stayed =
+CALCULATE ( MEDIAN ( churn[MonthlyCharges] ), churn[churned] = 0 )
+
+Median Bill Churned =
+CALCULATE ( MEDIAN ( churn[MonthlyCharges] ), churn[churned] = 1 )
+
+// Share of all churners that sit in the current filter context (ignores slicers on the visual's own rows).
+Share of All Churn =
+DIVIDE ( [Churned Customers], CALCULATE ( [Churned Customers], ALL ( churn ) ) )
+
+// Share of customers in the current filter context.
+Share of Customers =
+DIVIDE ( [Customers], CALCULATE ( [Customers], ALL ( churn ) ) )
