@@ -47,11 +47,28 @@ All values were recomputed from `dashboard/churn_dashboard_dataset.csv`.
 Canvas: 16:9 (default). Titles are short and say what the chart shows.
 
 ### Page 1: Overview
-- Top row, 4 Card visuals: `Customers`, `Churned Customers`, `Churn Rate`, `Churned Monthly Bills` (title it "Monthly bills of churned customers (sample)").
-- Left: Clustered bar, Y = `Contract`, X = `Churn Rate`. Title: "Churn rate by contract".
-- Right: Clustered column, X = `tenure_band`, Y = `Churn Rate`. Title: "Churn rate by tenure".
-- Slicers (left strip): `Contract`, `InternetService`, `TechSupport`, `tenure_band`, `PaymentMethod`, `addon_count`. Set the slicer style to Dropdown or Tile to save space. Turn on Sync slicers (View > Sync slicers) so they carry to page 2.
-- Bottom, small text: "Fictional IBM sample, one snapshot in time. Associations, not causes. Tenure is recorded at churn for leavers and at the snapshot date for stayers."
+Layout, left to right: slicers in a column on the left edge, then the 4 cards in a top row, then the contract and tenure charts side by side, then the caveat text along the bottom.
+
+**Cards (4).** Visualizations pane > Card. Fields: `Customers`, `Churned Customers`, `Churn Rate`, `Churned Monthly Bills`. Turn on the title for each. Title the fourth "Monthly bills of churned customers (sample)". It is the sum of recorded monthly bills of churned customers, not revenue lost.
+
+**Contract chart.** Clustered bar, Y = `Contract`, X = `Churn Rate`, data labels on. Title: "Churn rate by contract".
+
+**Tenure chart.** Clustered column, X = `tenure_band`, Y = `Churn Rate`, data labels on. Title: "Churn rate by tenure".
+
+**Slicers (6).** For each of `Contract`, `InternetService`, `TechSupport`, `tenure_band`, `PaymentMethod`, `addon_count`: Visualizations pane > Slicer, drag the field in. Then Format (paint roller) > Visual > Slicer settings > Options > Style: Dropdown. Stack them in a column on the left. Sync slicers (View > Sync slicers) once page 2 exists, so the choices carry over.
+
+**Caveat text.** Insert > Text box along the bottom, font size 10, grey:
+"Fictional IBM sample, one snapshot in time. Associations, not causes. Tenure is recorded at churn for leavers and at the snapshot date for stayers."
+
+**Check page 1** (clear all slicers after):
+
+| Slicer state | Expected |
+| --- | --- |
+| None selected | Customers 7,043; Churned Customers 1,869; Churn Rate 26.5%; Churned Monthly Bills $139,130.85 |
+| `Contract` = Month-to-month | Customers 3,875; Churned Customers 1,655; Churn Rate 42.7% |
+| `InternetService` = Fiber optic | Churn Rate 41.9% |
+
+Optional: a clustered bar of `Churn Rate` by `InternetService` (DSL 19.0%, Fiber optic 41.9%, No 7.4%).
 
 ### Page 2: Drivers
 - Clustered column: X = `addon_count`, Y = `Churn Rate`, with a visual filter `InternetService` = Fiber optic. Title: "Churn rate by add-ons (fiber only)". Expect 60.4 falling to 9.2.
