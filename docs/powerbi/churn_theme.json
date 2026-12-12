@@ -1,0 +1,32 @@
+{
+  "name": "Churn Analysis",
+  "dataColors": ["#2563EB", "#DC2626", "#0F9D8A", "#F59E0B", "#64748B", "#14304F", "#7C3AED", "#94A3B8"],
+  "background": "#FFFFFF",
+  "foreground": "#1E293B",
+  "tableAccent": "#2563EB",
+  "good": "#0F9D8A",
+  "neutral": "#F59E0B",
+  "bad": "#DC2626",
+  "maximum": "#DC2626",
+  "center": "#F59E0B",
+  "minimum": "#0F9D8A",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#14304F" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 11, "color": "#475569" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#14304F" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [{ "show": true, "fontColor": { "solid": { "color": "#14304F" } }, "fontSize": 13 }],
+        "border": [{ "show": false }],
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F1F4F9" } }, "transparency": 0 }]
+      }
+    }
+  }
+}
