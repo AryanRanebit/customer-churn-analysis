@@ -42,6 +42,7 @@ analysis/figures/            confusion matrix, ROC curves, feature importance ch
 analysis/tests/              Python regression suite: CSV shape, query/model drift checks
 dashboard/dashboard_spec.md  dashboard spec: pages, charts, expected values, binning definitions
 dashboard/churn_dashboard_dataset.csv  the extract the dashboard reads
+docs/powerbi/                Power BI Desktop build kit: import file, DAX measures, theme, layout, build sheet
 docs/experiment.md           design of a contract-conversion A/B test grounded in these findings
 docs/interview-walkthrough.md  how to explain every layer, with the questions interviewers ask
 data/raw/                    the unmodified IBM CSV + Apache 2.0 LICENSE
@@ -335,6 +336,29 @@ fixed CASE bands over MonthlyCharges while I9 uses NTILE(10) equal-count
 deciles - the spec records both series and why they differ at tie-heavy
 boundary bills.
 
+### Power BI Desktop build (`docs/powerbi/`)
+
+The same three pages are being rebuilt in Power BI Desktop, the tool most
+data-analyst job posts name. `docs/powerbi/` is the build kit:
+
+- `churn_powerbi_model.csv` - the same 7,043 rows, with `tenure_band_order`
+  and `contract_order` added so the two text columns sort correctly.
+- `churn_measures.dax` - the 10 measures (`Churn Rate`, `Share of All
+  Churn`, average and median bill measures, and the rest).
+- `churn_theme.json` - colours and fonts.
+- `layout.md` - position and size of every visual on the three pages.
+- `build.md` - the numbered click-through, start to finish.
+- `preview/page1.png` - the target look for page 1, rendered from the CSV
+  rather than screenshotted from Power BI.
+
+The finished `.pbix` stays on the builder's machine because it is a binary;
+page screenshots go in `docs/powerbi/screenshots/`. The kit follows the same
+rule as the SQL battery: no visual counts until its numbers match the check
+table in `docs/powerbi/README.md`, which restates every card, chart and
+segment row against `dashboard/churn_dashboard_dataset.csv`. Rate visuals
+use the `Churn Rate` measure (churned customers divided by customers in the
+group), never an average of the 0/1 `churned` column.
+
 ## Caveats that apply to everything above
 
 - **This is a snapshot, not a survival curve.** A leaver's tenure is
@@ -353,7 +377,8 @@ boundary bills.
 The project now has five connected layers: safe SQL import and a normalized
 model, a data-quality battery and regression tests, descriptive + insight
 SQL (window functions: NTILE, ROW_NUMBER, running shares), a leak-safe
-Python modeling layer with measured, honestly-reported scores, and a BI
-dashboard in Looker Studio over the same metrics. `docs/interview-walkthrough.md` makes every query and every score
+Python modeling layer with measured, honestly-reported scores, and two BI
+builds over the same metrics: a Looker Studio report and a Power BI Desktop
+dashboard (kit in `docs/powerbi/`). `docs/interview-walkthrough.md` makes every query and every score
 explainable in an interview: the 60-second story, a file-by-file tour, the
 questions interviewers ask, and the numbers to know cold.
