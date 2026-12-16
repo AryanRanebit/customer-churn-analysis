@@ -67,5 +67,103 @@
     }
   ],
   "selected_model": "logistic_regression",
+  "targeting": {
+    "split": "test",
+    "n": 1409,
+    "base_rate": 0.2654,
+    "deciles": [
+      {
+        "decile": 1,
+        "n": 141,
+        "churned": 99,
+        "churn_rate": 0.7021,
+        "cumulative_churned": 99,
+        "cumulative_capture": 0.2647,
+        "lift": 2.6452
+      },
+      {
+        "decile": 2,
+        "n": 141,
+        "churned": 76,
+        "churn_rate": 0.539,
+        "cumulative_churned": 175,
+        "cumulative_capture": 0.4679,
+        "lift": 2.0306
+      },
+      {
+        "decile": 3,
+        "n": 141,
+        "churned": 70,
+        "churn_rate": 0.4965,
+        "cumulative_churned": 245,
+        "cumulative_capture": 0.6551,
+        "lift": 1.8703
+      },
+      {
+        "decile": 4,
+        "n": 141,
+        "churned": 51,
+        "churn_rate": 0.3617,
+        "cumulative_churned": 296,
+        "cumulative_capture": 0.7914,
+        "lift": 1.3627
+      },
+      {
+        "decile": 5,
+        "n": 141,
+        "churned": 28,
+        "churn_rate": 0.1986,
+        "cumulative_churned": 324,
+        "cumulative_capture": 0.8663,
+        "lift": 0.7481
+      },
+      {
+        "decile": 6,
+        "n": 141,
+        "churned": 21,
+        "churn_rate": 0.1489,
+        "cumulative_churned": 345,
+        "cumulative_capture": 0.9225,
+        "lift": 0.5611
+      },
+      {
+        "decile": 7,
+        "n": 141,
+        "churned": 15,
+        "churn_rate": 0.1064,
+        "cumulative_churned": 360,
+        "cumulative_capture": 0.9626,
+        "lift": 0.4008
+      },
+      {
+        "decile": 8,
+        "n": 141,
+        "churned": 9,
+        "churn_rate": 0.0638,
+        "cumulative_churned": 369,
+        "cumulative_capture": 0.9866,
+        "lift": 0.2405
+      },
+      {
+        "decile": 9,
+        "n": 141,
+        "churned": 2,
+        "churn_rate": 0.0142,
+        "cumulative_churned": 371,
+        "cumulative_capture": 0.992,
+        "lift": 0.0534
+      },
+      {
+        "decile": 10,
+        "n": 140,
+        "churned": 3,
+        "churn_rate": 0.0214,
+        "cumulative_churned": 374,
+        "cumulative_capture": 1.0,
+        "lift": 0.0807
+      }
+    ],
+    "note": "Deciles cut on the test split from the selected model's predicted probability. Retrospective snapshot with outcome-proximate features, so this is an upper bound on what a point-in-time model would capture, not a deployment estimate."
+  },
   "note": "Stratified random split on a fictional snapshot sample; measures interpolation, not prospective performance. Preprocessing fit on the training fold only. Columns such as contract, tenure and charges may be outcome-proximate; a real deployment needs point-in-time features. Validation used for selection, test reported for all models."
 }

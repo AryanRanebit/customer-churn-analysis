@@ -25,6 +25,7 @@ Run from the repository root:  python3 analysis/run_churn_model.py
 Requires: pandas, numpy, scikit-learn, matplotlib.
 """
 
+import csv
 import json
 import os
 
@@ -169,6 +170,63 @@ fig.tight_layout()
 fig.savefig(f'{FIGDIR}/feature_importance.png', dpi=150)
 plt.close(fig)
 
+# Targeting: rank test-split customers by predicted risk and ask how many
+# churners the top share captures. Retention capacity is limited, so the
+# useful question is not "how accurate is the model" but "if we can only
+# contact X% of customers, how many leavers do we reach, and how much better
+# is that than contacting people at random?" Deciles are cut on the test split
+# only, with the same fitted pipeline that produced the metrics above.
+test_proba = best_pipe.predict_proba(X_te)[:, 1]
+ranked = np.argsort(-test_proba, kind='stable')
+y_te_arr = y_te.to_numpy()
+total_churners = int(y_te_arr.sum())
+base_rate = float(y_te_arr.mean())
+deciles, running = [], 0
+for i, idx in enumerate(np.array_split(ranked, 10), start=1):
+    churned = int(y_te_arr[idx].sum())
+    running += churned
+    deciles.append({
+        'decile': i,
+        'n': int(len(idx)),
+        'churned': churned,
+        'churn_rate': round(churned / len(idx), 4),
+        'cumulative_churned': running,
+        'cumulative_capture': round(running / total_churners, 4),
+        'lift': round((churned / len(idx)) / base_rate, 4),
+    })
+
+with open('analysis/targeting_deciles.csv', 'w', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=list(deciles[0]))
+    writer.writeheader()
+    writer.writerows(deciles)
+
+print('== targeting (test split, ranked by predicted churn risk) ==')
+print(pd.DataFrame(deciles).to_string(index=False))
+
+# Cumulative gains: share of churners reached against share of customers
+# contacted, next to the diagonal you would get by contacting people at random.
+fig, ax = plt.subplots(figsize=(5, 4.2))
+ax.plot([d['decile'] * 10 for d in deciles],
+        [d['cumulative_capture'] * 100 for d in deciles],
+        marker='o', color='#346888', label='model')
+ax.plot([0, 100], [0, 100], 'k--', linewidth=0.8, label='contact at random')
+d10, d30 = deciles[0], deciles[2]
+ax.text(32, 8,
+        f"top 10% contacted: {d10['cumulative_capture'] * 100:.0f}% of churners "
+        f"({d10['lift']:.1f}x random)\n"
+        f"top 30% contacted: {d30['cumulative_capture'] * 100:.0f}% of churners "
+        f"({d30['cumulative_capture'] / 0.3:.1f}x random)",
+        fontsize=8, color='#333333')
+ax.set_xlabel('share of test customers contacted (%)')
+ax.set_ylabel('share of churners reached (%)')
+ax.set_title('Cumulative gains (test split, selected model)')
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 100)
+ax.legend(fontsize=8, loc='upper left')
+fig.tight_layout()
+fig.savefig(f'{FIGDIR}/cumulative_gains.png', dpi=150)
+plt.close(fig)
+
 out = {
     'seed': SEED,
     'split': {'train': len(X_tr), 'validation': len(X_val), 'test': len(X_te)},
@@ -176,6 +234,17 @@ out = {
     'validation': val_rows,
     'test': test_rows,
     'selected_model': best,
+    'targeting': {
+        'split': 'test',
+        'n': int(len(y_te_arr)),
+        'base_rate': round(base_rate, 4),
+        'deciles': deciles,
+        'note': ('Deciles cut on the test split from the selected model\'s '
+                 'predicted probability. Retrospective snapshot with '
+                 'outcome-proximate features, so this is an upper bound on '
+                 'what a point-in-time model would capture, not a '
+                 'deployment estimate.'),
+    },
     'note': ('Stratified random split on a fictional snapshot sample; '
              'measures interpolation, not prospective performance. '
              'Preprocessing fit on the training fold only. Columns such as '

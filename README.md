@@ -38,7 +38,8 @@ analysis/run_analysis.py     runs the same SQL logic on SQLite as a second-engin
 analysis/results.json        the captured outputs of that cross-check
 analysis/run_churn_model.py  modeling layer: leak-safe sklearn pipelines, honest evaluation
 analysis/model_results.json  measured validation/test metrics
-analysis/figures/            confusion matrix, ROC curves, feature importance charts
+analysis/targeting_deciles.csv  decile lift on the test split: who to contact first
+analysis/figures/            confusion matrix, ROC curves, feature importance, cumulative gains
 analysis/tests/              Python regression suite: CSV shape, query/model drift checks
 dashboard/dashboard_spec.md  dashboard spec: pages, charts, expected values, binning definitions
 dashboard/churn_dashboard_dataset.csv  the extract the dashboard reads
@@ -312,6 +313,36 @@ And even with preprocessing fit on training folds only, several columns
 recorded at or near the moment of churn - so a real deployment would need
 a point-in-time feature rebuild before trusting these scores. Charts are
 in `analysis/figures/`; metrics in `analysis/model_results.json`.
+
+### Who to contact first (targeting, `analysis/targeting_deciles.csv`)
+
+Ranking the test split by predicted churn risk turns the model into a contact
+list. Deciles, highest risk first, with what a retention team would actually
+use - the share of all churners each cut reaches:
+
+| Decile | Customers | Churn rate | Lift vs base (26.5%) | Churners reached |
+| --- | --- | --- | --- | --- |
+| 1 | 141 | 70.2% | 2.6x | 26.5% |
+| 2 | 141 | 53.9% | 2.0x | 46.8% |
+| 3 | 141 | 49.6% | 1.9x | 65.5% |
+| 4 | 141 | 36.2% | 1.4x | 79.1% |
+| 5 | 141 | 19.9% | 0.7x | 86.6% |
+| 6 | 141 | 14.9% | 0.6x | 92.2% |
+| 7 | 141 | 10.6% | 0.4x | 96.3% |
+| 8 | 141 | 6.4% | 0.2x | 98.7% |
+| 9 | 141 | 1.4% | 0.1x | 99.2% |
+| 10 | 140 | 2.1% | 0.1x | 100.0% |
+
+Contacting the top 30% of customers reaches 65.5% of the churners in this
+split, 2.2x what contacting 30% at random would find. The bottom three
+deciles - 30% of customers - hold 14 churners, 3.7% of the
+total. Chart: `analysis/figures/cumulative_gains.png`.
+
+The caveats from above apply with more force here: this is a retrospective
+snapshot with outcome-proximate features, so the gains are an upper bound on
+what a point-in-time model would capture, not a deployment estimate. A list
+like this also only proves who churns, not that contacting them stops it -
+that is the experiment in `docs/experiment.md`.
 
 ## The dashboard (dashboard/)
 
